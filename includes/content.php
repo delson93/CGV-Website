@@ -96,7 +96,8 @@ Family stay',
 'copy_booking_date_fallback' => 'a date to be confirmed',
 ],
 'Footer & quick contact' => [
-'copy_footer_credit_label' => 'Designed and Developed by',
+'copy_contact_tracking_notice' => 'Contact clicks and IP addresses are recorded for up to 90 days to help us understand enquiries.',
+            'copy_footer_credit_label' => 'Designed and Developed by',
 'copy_footer_credit_name' => 'CodeIXE AI Solutions',
 'copy_footer_credit_url' => 'https://codeixe.com/',
 'copy_social_label' => 'Social links',
@@ -111,3 +112,4 @@ Family stay',
 }
 function publicCopyDefaults(): array { return array_merge(...array_values(publicCopyGroups())); }
 function contentLines(string $value): array { return array_slice(array_values(array_filter(array_map("trim", preg_split("/\R/u", $value)), static fn($v) => $v !== "")), 0, 40); }
+

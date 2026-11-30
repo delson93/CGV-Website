@@ -12,3 +12,5 @@
  .admin-ready .topbar{z-index:40}
  .admin-ready.nav-open{overflow:hidden}
 }
+
+input[type=color]{width:120px;height:56px;padding:6px;cursor:pointer}
