@@ -57,7 +57,7 @@ section{padding:var(--space) 0;position:relative}
 .btn.solid::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(-130%);z-index:-1}
 .btn.solid:hover{box-shadow:0 12px 40px rgba(201,162,75,.35)}
 .btn.solid:hover::after{transform:translateX(130%);transition:transform .9s}
-.btn.ghost{color:var(--gold-hi);background:rgba(10,21,17,.25);backdrop-filter:blur(6px)}
+.btn.ghost{color:var(--gold-hi);background:rgba(var(--ink-rgb),.25);backdrop-filter:blur(6px)}
 .btn.ghost:hover{background:rgba(201,162,75,.14)}
 .btn:active{transform:scale(.97)}
 .link{position:relative;display:inline-flex;gap:.4rem;align-items:center;color:var(--gold-hi);padding-bottom:3px;background:linear-gradient(var(--gold-hi),var(--gold-hi)) 0 100%/0 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat;transition:background-size .5s var(--ease),color .3s}
@@ -102,7 +102,7 @@ html.loading .hero .w>span,html.loading .hero .lead,html.loading .hero .cta,html
 
 /* ---------- header ---------- */
 header{position:fixed;inset:0 0 auto;z-index:40;transition:transform .5s var(--ease),background .5s,border-color .5s;border-bottom:1px solid transparent}
-header.solid{background:rgba(10,21,17,.82);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom-color:var(--line-soft)}
+header.solid{background:rgba(var(--ink-rgb),.82);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom-color:var(--line-soft)}
 header.hide:not(.open){transform:translateY(-100%)}
 .bar{display:flex;align-items:center;justify-content:space-between;height:var(--header)}
 .brand{display:flex;align-items:center;gap:.8rem;font:600 1.4rem/1 var(--serif);letter-spacing:.04em;position:relative;z-index:2}
@@ -152,7 +152,7 @@ header.open .menu-icon i:last-child{transform:translateY(-3px) rotate(-45deg)}
 .hero-video{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .hero-video iframe{position:absolute;top:50%;left:50%;width:max(100vw,177.78svh);height:max(100svh,56.25vw);transform:translate(-50%,-50%);border:0;opacity:0;transition:opacity 1s}
 .hero-video.ready iframe{opacity:1}
-.motion-toggle{position:absolute;right:1.25rem;bottom:1.25rem;z-index:3;background:rgba(10,21,17,.7);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;color:var(--cream);padding:.55rem 1rem;font-size:.78rem;letter-spacing:.08em;cursor:pointer}
+.motion-toggle{position:absolute;right:1.25rem;bottom:1.25rem;z-index:3;background:rgba(var(--ink-rgb),.7);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;color:var(--cream);padding:.55rem 1rem;font-size:.78rem;letter-spacing:.08em;cursor:pointer}
 /* paused motion jumps every animation to its resting frame (never leaves content hidden) */
 .motion-paused *,.motion-paused *::before,.motion-paused *::after{animation:none!important}
 .motion-paused{scroll-behavior:auto}
@@ -266,7 +266,7 @@ header.open .menu-icon i:last-child{transform:translateY(-3px) rotate(-45deg)}
 .chips input:checked+span{background:var(--gold);border-color:var(--gold);color:#1a1405}
 .chips input:focus-visible+span{outline:2px solid var(--gold-hi);outline-offset:2px}
 .booking .row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.booking select,.booking input[type=date]{width:100%;background:rgba(10,21,17,.6);border:1px solid var(--line-soft);border-radius:10px;color:var(--ivory);padding:.8rem .9rem;font:300 .95rem var(--sans);color-scheme:dark;transition:border-color .3s}
+.booking select,.booking input[type=date]{width:100%;background:rgba(var(--ink-rgb),.6);border:1px solid var(--line-soft);border-radius:10px;color:var(--ivory);padding:.8rem .9rem;font:300 .95rem var(--sans);color-scheme:var(--scheme);transition:border-color .3s}
 .booking select:focus,.booking input:focus{border-color:var(--gold);outline:none}
 .booking .btn{width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.45;text-align:center;min-height:3.5rem}
 .note{font-size:.8rem;color:var(--mute);line-height:1.6;margin:0}
@@ -288,7 +288,7 @@ footer .credits{margin-top:2rem;border-top:1px solid var(--line-soft);padding-to
 footer .credits a{color:var(--gold-hi)}
 
 /* ---------- contact dock ---------- */
-.dock{position:fixed;right:1.25rem;bottom:1.25rem;z-index:38;display:flex;gap:.5rem;padding:.4rem;background:rgba(16,32,26,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;box-shadow:0 20px 50px rgba(0,0,0,.45);transform:translateY(140%);opacity:0;transition:transform .6s var(--ease),opacity .5s}
+.dock{position:fixed;right:1.25rem;bottom:1.25rem;z-index:38;display:flex;gap:.5rem;padding:.4rem;background:var(--ink2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;box-shadow:0 20px 50px rgba(0,0,0,.45);transform:translateY(140%);opacity:0;transition:transform .6s var(--ease),opacity .5s}
 .dock.show{transform:none;opacity:1}
 .dock a{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.1rem .7rem .9rem;border-radius:999px;font:500 .78rem var(--sans);letter-spacing:.1em;text-transform:uppercase;transition:.3s}
 .dock-wa{background:var(--gold-grad);color:#1a1405}
@@ -305,7 +305,7 @@ dialog img{max-height:76svh;width:auto;max-width:100%;margin:auto;border:1px sol
 dialog figcaption{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;padding:0 .2rem}
 dialog figcaption p{font:500 var(--step-1) var(--serif);line-height:1.2}
 dialog .counter{font:400 .78rem var(--sans);letter-spacing:.2em;color:var(--gold);white-space:nowrap}
-dialog button{position:absolute;background:rgba(10,21,17,.7);backdrop-filter:blur(6px);color:var(--gold-hi);border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:.3s;z-index:2}
+dialog button{position:absolute;background:rgba(var(--ink-rgb),.7);backdrop-filter:blur(6px);color:var(--gold-hi);border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:.3s;z-index:2}
 dialog .close{top:1.2rem;right:1.2rem;padding:.6rem 1.1rem;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
 dialog .prev,dialog .next{top:50%;translate:0 -50%;width:52px;height:52px;font-size:1.3rem}
 dialog .prev{left:1.2rem}
@@ -434,7 +434,7 @@ header:focus-within{transform:none!important}
  /* A filtered or transformed header establishes a containing block for fixed descendants.
     Give the open header the viewport itself and remove those effects on mobile. */
  html.nav-ready header,html.nav-ready header.solid{transform:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
- html.nav-ready header.solid{background:rgba(10,21,17,.98)}
+ html.nav-ready header.solid{background:rgba(var(--ink-rgb),.98)}
  html.nav-ready header.open{inset:0;height:100vh;height:100dvh;background:var(--ink);border:0;transition:none}
  html.nav-ready header.open .bar{position:relative;z-index:2}
  html.nav-ready header nav{position:fixed;inset:0;height:100vh;height:100dvh;max-height:none;clip-path:none;opacity:0;visibility:hidden;pointer-events:none;overflow-y:auto;overscroll-behavior:contain;transition:opacity .2s,visibility .2s;padding-bottom:calc(2rem + env(safe-area-inset-bottom))}
@@ -449,3 +449,10 @@ header:focus-within{transform:none!important}
  .brand{min-width:0}
  .brand span{min-width:0}
 }
+
+
+/* Photo sections retain their high-contrast palette independently of the page theme. */
+.hero,.pool,.caption { --ink-rgb:10,21,17; --ivory:#ffffff; --cream:#f6efe0; --mute:#f6efe0; --gold:#f3d994; --gold-hi:#f3d994; }
+.hero .photo::after { background:linear-gradient(180deg,rgba(10,21,17,.6),rgba(10,21,17,.35) 40%,rgba(10,21,17,.7)); }
+header:not(.solid):not(.open) { background:var(--ink); }
+.contact-notice { font-size:.85rem; margin-top:1rem; }

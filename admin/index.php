@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errorMsg = 'Your session token expired. Reload this page and try again.';
     } else try {
         $action = $_POST['action'] ?? '';
-        if (!in_array($action, ['save_booking','save_copy','save_settings','save_homepage','save_about','save_offering','add_gallery','save_gallery','change_admin_password'],true)) throw new RuntimeException('Unknown save action.');
+        if (!in_array($action, ['save_appearance','save_tracking','save_booking','save_copy','save_settings','save_homepage','save_about','save_offering','add_gallery','save_gallery','change_admin_password'],true)) throw new RuntimeException('Unknown save action.');
         foreach ($_FILES as $file) {
             if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE && ($file['error'] ?? 0) !== UPLOAD_ERR_OK) throw new RuntimeException('The image could not be uploaded. Check its size and try again.');
             if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && !in_array(mime_content_type($file['tmp_name']), ['image/jpeg','image/png','image/webp'],true)) throw new RuntimeException('Choose a JPEG, PNG or WebP image.');
@@ -33,6 +33,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (in_array($action,['save_offering','save_gallery','add_gallery'],true) && trim((string)($_POST['title']??''))==='') throw new RuntimeException('Enter a title before saving.');
         if ($action === 'change_admin_password' && trim((string)($_POST['new_username']??''))==='') throw new RuntimeException('Enter a username.');
         $pdo->beginTransaction();
+        if ($action === 'save_appearance') {
+            $color = $_POST['theme_background'] ?? '';
+            if (!is_string($color) || !preg_match('/^#[0-9a-fA-F]{6}$/D', $color)) throw new RuntimeException('Choose a valid background colour.');
+            updateSiteSetting('theme_background', strtolower($color));
+            $flash = 'Website colour saved.';
+        }
+        if ($action === 'save_tracking') {
+            updateSiteSetting('lead_tracking_enabled', isset($_POST['tracking_enabled']) ? '1' : '0');
+            $flash = 'Contact tracking setting saved.';
+        }
         if ($action === 'save_booking') {
             $key = (string)($_POST['booking_key'] ?? '');
             if (!isset(bookingRoutes()[$key])) throw new RuntimeException('Unknown booking page.');
@@ -206,6 +216,8 @@ adminStart($page, adminPages()[$page], $settings);
 <?php elseif($page==='copy'): ?>
 <p class="page-intro">Edit public website labels and section copy. Use the other sections for venue details, photographs and FAQs.</p>
 <?php adminFormStart('save_copy',$csrfToken); foreach(publicCopyGroups() as $group=>$fields): ?><section class="card"><h2><?= adminEscape($group) ?></h2><div class="form-grid"><?php foreach($fields as $key=>$default): adminField($key,ucwords(str_replace('_',' ',substr($key,5))),$settings[$key],$key==='copy_footer_credit_url'?'url':'textarea',in_array($key,['copy_occasion_options','copy_guest_options'])?'One choice per line.':($key==='copy_booking_message'?'Available placeholders: {venue}, {occasion}, {guests}, {date}.':'')); endforeach; ?></div></section><?php endforeach; adminSave('Save website text'); ?>
+<?php elseif($page==='leads'): require __DIR__ . '/leads_view.php'; ?>
+<?php elseif($page==='appearance'): require __DIR__ . '/appearance.php'; ?>
 <?php elseif($page==='bookings'): require __DIR__ . '/booking_editor.php'; ?>
 <?php elseif($page==='offerings'): ?>
 <p class="page-intro">Manage the names, descriptions, capacities and features guests see on your website.</p>
@@ -220,3 +232,4 @@ adminStart($page, adminPages()[$page], $settings);
 <?php elseif($page==='account'): ?>
 <p class="page-intro">Manage your sign-in details. Your current password is required to make a change.</p><section class="card narrow"><?php adminFormStart('change_admin_password',$csrfToken); adminField('new_username','Username',$_SESSION['cgv_admin_user']??'admin'); adminField('current_password','Current password','','password'); adminField('new_password','New password','','password','Use at least eight characters.'); adminSave('Update account'); ?></section>
 <?php endif; adminEnd(); ?>
+

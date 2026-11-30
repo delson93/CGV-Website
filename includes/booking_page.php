@@ -73,6 +73,10 @@ function bookingEscape($value): string {
     <link rel="icon" href="assets/images/logo.png">
     <link rel="stylesheet" href="assets/css/booking.css">
     <script type="application/ld+json"><?= json_encode($schema, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) ?></script>
+<?php renderTheme($settings); ?>
+<?php if (($settings['lead_tracking_enabled'] ?? '1') !== '0'): ?>
+<script src="assets/js/contact-tracking.js?v=1" defer></script>
+<?php endif; ?>
 </head>
 <body>
 <header class="mast"><a href="./"><img src="assets/images/logo.png" width="44" height="44" alt=""><?= bookingEscape($site) ?></a></header>
@@ -98,5 +102,6 @@ function bookingEscape($value): string {
         <a href="./#spaces">← <?= bookingEscape($settings['copy_nav_spaces']) ?></a>
     </div>
 </main>
-<footer><?= bookingEscape($site) ?> · <?= bookingEscape($settings['address']) ?></footer>
+<footer><?= bookingEscape($site) ?> · <?= bookingEscape($settings['address']) ?><?php if (($settings['lead_tracking_enabled'] ?? '1') !== '0'): ?><p><?= bookingEscape($settings['copy_contact_tracking_notice']) ?></p><?php endif; ?></footer>
 </body></html>
+

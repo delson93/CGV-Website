@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/content.php';
+require_once __DIR__ . '/theme.php';
 
 /**
  * Fetch all site settings directly from MySQL `site_settings` table
@@ -185,3 +186,4 @@ function backgroundYoutubeId(string $value): string {
     }
     return preg_match('/^[\w-]{11}$/D', $id) ? $id : '';
 }
+
