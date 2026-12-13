@@ -7,6 +7,26 @@ function seoCanonical(array $settings): string {
     if (!filter_var($url, FILTER_VALIDATE_URL) || ($parts['scheme'] ?? '') !== 'https' || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])) return 'https://charlesgala.in/';
     return rtrim($url, '/') . '/';
 }
+function seoMapUrl(array $settings): string {
+    $url = trim($settings['google_maps_url'] ?? '');
+    if (!filter_var($url, FILTER_VALIDATE_URL) || parse_url($url, PHP_URL_SCHEME) !== 'https'
+        || parse_url($url, PHP_URL_USER) !== null || parse_url($url, PHP_URL_PASS) !== null) return '';
+    $host = strtolower(parse_url($url, PHP_URL_HOST) ?? '');
+    $path = parse_url($url, PHP_URL_PATH) ?? '';
+    if (in_array($host, ['google.com', 'www.google.com', 'maps.google.com', 'google.co.in', 'www.google.co.in'], true)
+        && ($path === '/maps' || str_starts_with($path, '/maps/'))) return $url;
+    return $host === 'maps.app.goo.gl' ? $url : '';
+}
+
+function seoPostalAddress(string $address): array {
+    // Keep CMS-edited addresses intact unless they match the published venue format.
+    if (preg_match('/^(.+?),\s*(Mangalore|Mangaluru),\s*Karnataka\s+(\d{6}),\s*India$/iu', trim($address), $m)) {
+        return ['@type'=>'PostalAddress','streetAddress'=>$m[1],'addressLocality'=>$m[2],
+            'addressRegion'=>'Karnataka','postalCode'=>$m[3],'addressCountry'=>'IN'];
+    }
+    return ['@type'=>'PostalAddress','streetAddress'=>trim($address)];
+}
+
 function seoKeywords(string $value): array {
     return array_slice(array_values(array_unique(array_filter(array_map(static fn($s) => substr(trim($s),0,100), preg_split('/[,\n]+/', $value))))), 0, 30);
 }
@@ -72,7 +92,7 @@ function seoSitemap(string $canonical): string {
     $root = rtrim($canonical, '/') . '/';
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    foreach (array_merge([''], array_values(bookingRoutes())) as $path) {
+    foreach (array_merge([''], array_values(bookingRoutes()), ['compare-halls-mangalore.php']) as $path) {
         $xml .= '  <url><loc>' . htmlspecialchars($root . $path, ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</loc></url>\n";
     }
     return $xml . "</urlset>\n";

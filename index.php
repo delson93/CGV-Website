@@ -62,14 +62,14 @@ $guestOptions = contentLines($settings['copy_guest_options']);
 <a class="scroll-cue" href="#spaces" aria-label="<?= esc($settings['copy_scroll_aria']) ?>"><span><?= esc($settings['copy_scroll_label']) ?></span><i></i></a>
 <button type="button" class="motion-toggle" hidden aria-pressed="false"><?= esc($settings['copy_motion_pause']) ?></button></section>
 <div class="band" aria-hidden="true"><div class="track"><?php for($n=0;$n<2;$n++): ?><span><?= esc($settings['copy_marquee_text']) ?> <b>✦</b> <?php foreach($offerings as $item): ?><?= esc($item['title']) ?> <b>✦</b> <?php endforeach; ?></span><?php endfor; ?></div></div>
-<section id="spaces" class="spaces"><div class="wrap"><div class="head" data-reveal><div class="rule"></div><p class="kicker"><?= esc($settings['copy_spaces_kicker']) ?></p><h2 data-split><?= esc($settings['copy_spaces_heading']) ?></h2><p><?= esc($settings['copy_spaces_description']) ?></p></div>
+<section id="spaces" class="spaces"><div class="wrap"><div class="head" data-reveal><div class="rule"></div><p class="kicker"><?= esc($settings['copy_spaces_kicker']) ?></p><h2 data-split><?= esc($settings['copy_spaces_heading']) ?></h2><p><?= esc($settings['copy_spaces_description']) ?></p><p><a class="link" href="compare-halls-mangalore.php">Compare halls and packages in Mangalore <i aria-hidden="true">→</i></a></p></div>
 <?php foreach ($offerings as $n=>$item): $features = jsonList($item['features_json'] ?? '[]'); ?>
 <article class="space" id="<?= esc($item['slug']) ?>" data-reveal><figure class="photo arch"><img src="<?= esc(publicImage($item['image_path'])) ?>" alt="<?= esc($item['title'] . ' · ' . $settings['site_name']) ?>" width="800" height="1000" loading="lazy" decoding="async" data-par="photo"></figure>
 <div class="space-copy"><span class="num"><?= str_pad((string)($n+1), 2, '0', STR_PAD_LEFT) ?></span><p class="kind"><?= esc($item['badge']) ?></p><h3><?= esc($item['title']) ?></h3><p><?= esc($item['short_desc']) ?></p>
 <?php if ($features): ?><ul class="features"><?php foreach ($features as $feature): ?><li><?= esc($feature) ?></li><?php endforeach; ?></ul><?php endif; ?>
 <?php if (!empty($item['capacity_label'])): ?><span class="cap"><?= esc($item['capacity_label']) ?></span><?php endif; ?>
 <?php if (isset(bookingRoutes()[$item['slug']])): ?>
-<p><a class="link" href="<?= esc(bookingRoutes()[$item['slug']]) ?>" aria-label="<?= esc($settings['copy_space_details'].' · '.$item['title']) ?>"><?= esc($settings['copy_space_details']) ?> <i aria-hidden="true">→</i></a></p>
+<p><a class="link" href="<?= esc(bookingRoutes()[$item['slug']]) ?>"><?= esc(bookingSearchCopy($item['slug'])['link']) ?> <i aria-hidden="true">→</i></a></p>
 <?php endif; ?>
 <a class="link" href="<?= esc(buildWhatsAppUrl($settings['whatsapp_number'], $item['whatsapp_custom_msg'] ?: 'Hello, I would like to enquire about ' . $item['title'] . '.')) ?>" target="_blank" rel="noopener"><?= esc($settings['copy_space_cta']) ?><i>↗</i></a></div></article>
 <?php endforeach; ?></div></section>

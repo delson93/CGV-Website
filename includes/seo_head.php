@@ -4,8 +4,15 @@ $settings = ($settings ?? getSiteSettings()) + homepageDefaults();
 $offerings = $offerings ?? getOfferings(true);
 require_once __DIR__ . '/seo.php';
 $canonical = seoCanonical($settings);
-$title = trim($settings['seo_meta_title'] ?? '') ?: $settings['site_name'] . ' | Event Venue & Pool in Mangalore';
-$description = trim($settings['seo_meta_description'] ?? '') ?: 'Explore event spaces, swimming pool bookings and rooms at Charles Gala Venue in Kulur, Mangalore. Contact our team for availability and packages.';
+$title = trim($settings['seo_meta_title'] ?? '');
+if (in_array($title, ['', 'Charles Gala Venue | Events & Pool in Mangalore',
+    'Charles Gala Venue Mangalore | Best Stay, 1500 Open Ground Hall & Pool Booking'], true)) {
+    $title = 'Wedding Venue & Mini Hall in Mangalore | Charles Gala';
+}
+$description = trim($settings['seo_meta_description'] ?? '');
+if (in_array($description, ['', 'Book Charles Gala Venue in Kulur, Melkoppala, Mangalore 575013. Best stay rooms, 1500-capacity Open Ground Hall, 250-guest Mini Hall & Pool Booking for anyone.'], true)) {
+    $description = 'Compare the open-ground wedding venue and mini hall at Charles Gala Venue in Kulur, Mangalore. See packages, photos and how to check your date.';
+}
 $imagePath = publicImage($settings['hero_image_path']);
 // A brand logo gives social previews a useful image while the background is a placeholder.
 if ($imagePath === 'assets/images/placeholder.svg') $imagePath = 'assets/images/logo.png';
@@ -19,10 +26,10 @@ $venue = [
     '@type' => 'EventVenue', '@id' => $canonical . '#venue',
     'name' => $settings['site_name'], 'description' => $description,
     'url' => $canonical, 'image' => $imageUrl,
-    'address' => $settings['address'] ?? '',
 ];
+if (trim($settings['address'] ?? '') !== '') $venue['address'] = seoPostalAddress($settings['address']);
 if (!empty($settings['email'])) $venue['email'] = $settings['email'];
-if (!empty($settings['google_maps_url'])) $venue['hasMap'] = $settings['google_maps_url'];
+if (seoMapUrl($settings) !== '') $venue['hasMap'] = seoMapUrl($settings);
 if (is_numeric($settings['latitude'] ?? '') && is_numeric($settings['longitude'] ?? '') && abs((float)$settings['latitude']) <= 90 && abs((float)$settings['longitude']) <= 180) {
     $venue['geo'] = ['@type' => 'GeoCoordinates', 'latitude' => (float)$settings['latitude'], 'longitude' => (float)$settings['longitude']];
 }
