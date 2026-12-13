@@ -1,0 +1,5 @@
+.hero [data-hero-slide][hidden], .hero .hero-video[hidden], .builder-hero-slider[hidden] { display:none!important; }
+.hero [data-hero-slide]:not(:first-child) { animation:none; }
+.builder-hero-slider { position:absolute; right:clamp(1rem,3vw,3rem); bottom:5.3rem; z-index:5; display:flex; align-items:center; gap:.4rem; background:#102318ed; color:white; border-radius:2rem; padding:.3rem .45rem; }
+.builder-hero-slider button { min-width:44px; min-height:44px; border:1px solid #e5d19b; background:transparent; color:inherit; border-radius:100%; cursor:pointer; font-size:1.45rem; }
+.builder-hero-slider span { min-width:3.3rem; text-align:center; }

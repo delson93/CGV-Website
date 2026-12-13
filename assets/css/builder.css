@@ -1,0 +1,26 @@
+.builder.card { padding: clamp(.75rem,2vw,1.25rem); }
+.builder-toolbar,.builder-devices,.builder-choices,#builder-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; }
+.builder-toolbar label,.builder-choices label { display:flex; align-items:center; gap:.5rem; }
+.builder-toolbar [aria-pressed="true"],#builder-actions [aria-pressed="true"] { outline:2px solid #5077df; outline-offset:2px; }
+.builder-toolbar select,.builder-choices select { max-width:100%; }
+.builder-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr); gap:.85rem; align-items:start; }
+.builder-preview-shell { min-width:0; display:grid; place-items:center; position:relative; height:min(76vh,850px); min-height:420px; background:#162032; border-radius:12px; overflow:hidden; }
+.builder-preview-shell[data-size="mobile"] { padding-inline:.4rem; }
+#builder-preview,#builder-panel { width:100%; height: min(76vh,850px); min-height:420px; border:0; display:block; background:#fff; }
+.builder-preview-shell #builder-preview { min-height:0; height:100%; }
+.builder-preview-shell[data-size="mobile"] #builder-preview { max-width:390px; }
+.builder-preview-shell[data-size="desktop"] #builder-preview { position:absolute; inset:0 auto auto 0; width:1280px; height:var(--preview-frame-height,850px); transform:scale(var(--preview-scale,0.55)); transform-origin:top left; }
+.builder-inspector { min-width:0; background:#f7fafc; padding:.65rem; border:1px solid #d9e1eb; border-radius:12px; }
+#builder-panel { border-radius:8px; }
+#builder-message { min-height:1.3em; margin:.5em 0; }
+.builder-score-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
+.builder-score-grid article { padding:1rem; border:1px solid #d9e1eb; border-radius:10px; }
+.builder-score { font-size:1.25rem; margin:.4em 0; }
+.builder-score strong { font-size:2rem; }
+.admin-embedded #workspace { max-width:none; padding:.6rem; }
+.admin-embedded .card { margin:.5rem 0; padding:.8rem; }
+.admin-embedded form .form-grid { grid-template-columns:1fr; }
+.admin-embedded .page-intro { margin:.4rem 0; }
+.builder-slide-photo { max-width:100%; width:180px; height:auto; display:block; margin:.5rem 0; }
+@media(max-width:1050px) { .builder-grid { grid-template-columns:1fr; } .builder-preview-shell { height:min(64vh,650px); } }
+@media(max-width:680px) { .builder-score-grid { grid-template-columns:1fr; } }

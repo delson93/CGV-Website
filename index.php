@@ -1,10 +1,11 @@
 <?php
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/seo.php';
+require_once __DIR__ . '/includes/builder.php';
 $settings = getSiteSettings() + homepageDefaults() + publicCopyDefaults();
 $about = getAboutSection();
 $offerings = getOfferings(true);
-$gallery = getGalleryItems();
+$gallery = builderPublicGallery($settings, getGalleryItems());
 $faqs = seoFaqs($settings);
 function esc($value): string { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }
 function webLink($url): string { return filter_var($url, FILTER_VALIDATE_URL) && in_array(parse_url($url, PHP_URL_SCHEME), ['http','https'], true) ? $url : '#location'; }
@@ -14,6 +15,11 @@ $wa = buildWhatsAppUrl($settings['whatsapp_number'] ?? '', $settings['whatsapp_d
 $call = buildCallUrl($settings['phone_primary'] ?? '');
 $poolImage = 'assets/images/resort/pool-building.jpg';
 foreach ($offerings as $item) { if (($item['category'] ?? '') === 'pool') { $poolImage = publicImage($item['image_path']); break; } }
+$brandLogo = builderLogo($settings);
+$heroSlides = array_values(array_filter(builderSlides($settings),static fn($s)=>$s['image']!==''));
+$navLink = builderLink($settings['copy_nav_cta_url']) ?: $wa;
+$heroLink = builderLink($settings['copy_hero_cta_url']) ?: $wa;
+$heroSecondary = builderLink($settings['copy_hero_secondary_cta_url']) ?: '#spaces';
 $videoId = backgroundYoutubeId($settings['hero_video_url'] ?? 'https://www.youtube.com/watch?v=zVg8op029Mg');
 $highlights = jsonList($about['highlights_json'] ?? '[]');
 // Headline figures for the hero. Numbers are read from the capacity labels so the admin can change them.
@@ -34,37 +40,41 @@ $guestOptions = contentLines($settings['copy_guest_options']);
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/venue.css?v=3.4">
+<link rel="stylesheet" href="assets/css/venue.css?v=3.5">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/venue.js?v=3.3" defer></script>
+<?php if ($heroSlides): ?><link rel="stylesheet" href="assets/css/hero-slider.css?v=1"><script src="assets/js/hero-slider.js?v=1" defer></script><?php endif; ?>
 <?php renderTheme($settings); ?>
 <?php if (($settings['lead_tracking_enabled'] ?? '1') !== '0'): ?>
 <script src="assets/js/contact-tracking.js?v=1" defer></script>
 <?php endif; ?>
 </head><body>
 <script id="venue-copy" type="application/json"><?= json_encode(array_merge(array_intersect_key($settings, publicCopyDefaults()), ['site_name'=>$settings['site_name']]), JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
-<div class="loader" aria-hidden="true"><div class="loader-inner"><img src="assets/images/logo.png" width="56" height="56" alt=""><span class="loader-name"><?= esc($settings['site_name']) ?></span><span class="loader-count">0</span><i class="loader-line"></i></div></div>
+<div class="loader" aria-hidden="true"><div class="loader-inner"><img src="<?= esc($brandLogo) ?>" width="56" height="56" alt=""><span class="loader-name"><?= esc($settings['site_name']) ?></span><span class="loader-count">0</span><i class="loader-line"></i></div></div>
 <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><em></em></span></div>
 <a class="skip" href="#main"><?= esc($settings['copy_skip_label']) ?></a><div class="progress" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
-<header><div class="wrap bar"><a class="brand" href="#home" aria-label="<?= esc($settings['site_name'].' '.$settings['copy_home_label']) ?>"><img src="assets/images/logo.png" width="42" height="42" alt=""><span><?= esc($settings['site_name']) ?><small><?= esc($settings['copy_brand_location']) ?></small></span></a>
+<header><div class="wrap bar"><a class="brand" href="#home" aria-label="<?= esc($settings['site_name'].' '.$settings['copy_home_label']) ?>"><img src="<?= esc($brandLogo) ?>" width="42" height="42" alt="<?= esc($settings['copy_logo_alt']) ?>"><span><?= esc($settings['site_name']) ?><small><?= esc($settings['copy_brand_location']) ?></small></span></a>
 <button class="menu" aria-expanded="false" aria-controls="navigation" type="button"><span class="menu-label"><?= esc($settings['copy_menu_open']) ?></span><span class="menu-icon"><i></i><i></i></span></button>
-<nav id="navigation" aria-label="<?= esc($settings['copy_nav_aria']) ?>"><div class="nav-links"><a href="#spaces" data-i="01"><?= esc($settings['copy_nav_spaces']) ?></a><a href="#pool" data-i="02"><?= esc($settings['copy_nav_pool']) ?></a><a href="#about" data-i="03"><?= esc($settings['copy_nav_about']) ?></a><a href="#gallery" data-i="04"><?= esc($settings['copy_nav_gallery']) ?></a><a href="#location" data-i="05"><?= esc($settings['copy_nav_location']) ?></a></div><a class="btn solid" href="<?= esc($wa) ?>" target="_blank" rel="noopener" data-magnetic><?= esc($settings['copy_nav_cta']) ?></a><p class="nav-foot"><?= esc($settings['address']) ?></p></nav></div></header>
+<nav id="navigation" aria-label="<?= esc($settings['copy_nav_aria']) ?>"><div class="nav-links"><a href="#spaces" data-i="01"><?= esc($settings['copy_nav_spaces']) ?></a><a href="#pool" data-i="02"><?= esc($settings['copy_nav_pool']) ?></a><a href="#about" data-i="03"><?= esc($settings['copy_nav_about']) ?></a><a href="#gallery" data-i="04"><?= esc($settings['copy_nav_gallery']) ?></a><a href="#location" data-i="05"><?= esc($settings['copy_nav_location']) ?></a></div><a class="btn solid" href="<?= esc($navLink) ?>"<?php if($navLink===$wa): ?> target="_blank" rel="noopener"<?php endif; ?> data-magnetic><?= esc($settings['copy_nav_cta']) ?></a><p class="nav-foot"><?= esc($settings['address']) ?></p></nav></div></header>
 <main id="main">
 <section id="home" class="hero">
-<figure class="photo"><img src="<?= esc(publicImage($settings['hero_image_path'])) ?>" alt="<?= esc($settings['copy_hero_image_alt']) ?>" width="1600" height="1000" fetchpriority="high" data-par="hero"><div class="hero-video" data-video="<?= esc($videoId) ?>" aria-hidden="true"></div></figure>
+<figure class="photo"><img src="<?= esc(publicImage($settings['hero_image_path'])) ?>" alt="<?= esc($settings['copy_hero_image_alt']) ?>" width="1600" height="1000" fetchpriority="high" data-par="hero" data-hero-slide>
+<?php foreach($heroSlides as $slide): ?><img src="<?= esc($slide['image']) ?>" alt="<?= esc($slide['alt']) ?>" width="1600" height="1000" loading="lazy" decoding="async" data-hero-slide hidden><?php endforeach; ?>
+<div class="hero-video" data-video="<?= esc($videoId) ?>" aria-hidden="true"></div></figure>
 <canvas class="dust" aria-hidden="true"></canvas>
 <div class="wrap hero-grid"><div class="hero-copy"><p class="eyebrow"><i class="rule-sm"></i><?= esc($settings['hero_eyebrow']) ?></p>
 <h1><?php $words = preg_split('/\s+/', trim($settings['hero_heading'])); foreach ($words as $i=>$word): ?><span class="w"><span style="--i:<?= $i ?>"<?= $i === count($words)-1 ? ' class="gold-text"' : '' ?>><?= esc($word) ?></span></span> <?php endforeach; ?></h1>
 <p class="lead"><?= esc($settings['hero_description']) ?></p>
-<div class="cta"><a class="btn solid" href="<?= esc($wa) ?>" target="_blank" rel="noopener" data-magnetic><?= esc($settings['copy_hero_cta']) ?></a><a class="btn ghost" href="#spaces" data-magnetic><?= esc($settings['copy_hero_secondary_cta']) ?></a></div></div>
+<div class="cta"><a class="btn solid" href="<?= esc($heroLink) ?>"<?php if($heroLink===$wa): ?> target="_blank" rel="noopener"<?php endif; ?> data-magnetic><?= esc($settings['copy_hero_cta']) ?></a><a class="btn ghost" href="<?= esc($heroSecondary) ?>" data-magnetic><?= esc($settings['copy_hero_secondary_cta']) ?></a></div></div>
 <ul class="stats" aria-label="<?= esc($settings['copy_stats_label']) ?>"><?php foreach ($figures as $f): ?><li><strong><span data-count="<?= (int)$f['value'] ?>"><?= number_format((int)$f['value']) ?></span></strong><span><?= esc($f['label']) ?></span></li><?php endforeach; ?><li><strong class="word"><?= esc($settings['copy_pool_stat']) ?></strong><span><?= esc($settings['copy_pool_stat_note']) ?></span></li></ul></div>
 <a class="scroll-cue" href="#spaces" aria-label="<?= esc($settings['copy_scroll_aria']) ?>"><span><?= esc($settings['copy_scroll_label']) ?></span><i></i></a>
+<?php if($heroSlides): ?><div class="builder-hero-slider" hidden><button type="button" data-hero-prev aria-label="<?= esc($settings['copy_slide_prev']) ?>">‹</button><span aria-live="polite">1 / <?= count($heroSlides)+1 ?></span><button type="button" data-hero-next aria-label="<?= esc($settings['copy_slide_next']) ?>">›</button></div><?php endif; ?>
 <button type="button" class="motion-toggle" hidden aria-pressed="false"><?= esc($settings['copy_motion_pause']) ?></button></section>
 <div class="band" aria-hidden="true"><div class="track"><?php for($n=0;$n<2;$n++): ?><span><?= esc($settings['copy_marquee_text']) ?> <b>✦</b> <?php foreach($offerings as $item): ?><?= esc($item['title']) ?> <b>✦</b> <?php endforeach; ?></span><?php endfor; ?></div></div>
-<section id="spaces" class="spaces"><div class="wrap"><div class="head" data-reveal><div class="rule"></div><p class="kicker"><?= esc($settings['copy_spaces_kicker']) ?></p><h2 data-split><?= esc($settings['copy_spaces_heading']) ?></h2><p><?= esc($settings['copy_spaces_description']) ?></p><p><a class="link" href="compare-halls-mangalore.php">Compare halls and packages in Mangalore <i aria-hidden="true">→</i></a></p></div>
+<section id="spaces" class="spaces"><div class="wrap"><div class="head" data-reveal><div class="rule"></div><p class="kicker"><?= esc($settings['copy_spaces_kicker']) ?></p><h2 data-split><?= esc($settings['copy_spaces_heading']) ?></h2><p><?= esc($settings['copy_spaces_description']) ?></p><p><a class="link" href="compare-halls-mangalore.php"><?= esc($settings['copy_compare_link']) ?> <i aria-hidden="true">→</i></a></p></div>
 <?php foreach ($offerings as $n=>$item): $features = jsonList($item['features_json'] ?? '[]'); ?>
-<article class="space" id="<?= esc($item['slug']) ?>" data-reveal><figure class="photo arch"><img src="<?= esc(publicImage($item['image_path'])) ?>" alt="<?= esc($item['title'] . ' · ' . $settings['site_name']) ?>" width="800" height="1000" loading="lazy" decoding="async" data-par="photo"></figure>
+<article class="space" data-builder-panel="offerings" data-builder-item="<?= (int)$item['id'] ?>" id="<?= esc($item['slug']) ?>" data-reveal><figure class="photo arch"><img src="<?= esc(publicImage($item['image_path'])) ?>" alt="<?= esc($item['title'] . ' · ' . $settings['site_name']) ?>" width="800" height="1000" loading="lazy" decoding="async" data-par="photo"></figure>
 <div class="space-copy"><span class="num"><?= str_pad((string)($n+1), 2, '0', STR_PAD_LEFT) ?></span><p class="kind"><?= esc($item['badge']) ?></p><h3><?= esc($item['title']) ?></h3><p><?= esc($item['short_desc']) ?></p>
 <?php if ($features): ?><ul class="features"><?php foreach ($features as $feature): ?><li><?= esc($feature) ?></li><?php endforeach; ?></ul><?php endif; ?>
 <?php if (!empty($item['capacity_label'])): ?><span class="cap"><?= esc($item['capacity_label']) ?></span><?php endif; ?>
@@ -74,14 +84,14 @@ $guestOptions = contentLines($settings['copy_guest_options']);
 <a class="link" href="<?= esc(buildWhatsAppUrl($settings['whatsapp_number'], $item['whatsapp_custom_msg'] ?: 'Hello, I would like to enquire about ' . $item['title'] . '.')) ?>" target="_blank" rel="noopener"><?= esc($settings['copy_space_cta']) ?><i>↗</i></a></div></article>
 <?php endforeach; ?></div></section>
 <section id="pool" class="pool"><figure class="photo"><img src="<?= esc($poolImage) ?>" alt="<?= esc($settings['copy_pool_image_alt']) ?>" width="1600" height="1000" loading="lazy" decoding="async" data-par="pool"></figure><div class="wrap" data-reveal><p class="kicker light"><?= esc($settings['copy_pool_kicker']) ?></p><h2 data-split><?= esc($settings['pool_heading']) ?></h2><p><?= esc($settings['pool_description']) ?></p><a class="btn solid" href="<?= esc(buildWhatsAppUrl($settings['whatsapp_number'], $settings['copy_pool_message'])) ?>" target="_blank" rel="noopener" data-magnetic><?= esc($settings['copy_pool_cta']) ?></a></div></section>
-<section id="about" class="welcome"><div class="wrap" data-reveal><div><div class="rule"></div><p class="kicker"><?= esc($settings['copy_about_kicker']) ?></p><h2 data-split><?= esc($about['headline'] ?? 'Your people. Your occasion. Our place.') ?></h2></div><div><p class="lead"><?= esc($about['subheadline'] ?? '') ?></p><div class="about-copy"><?= $about['content_html'] ?? '' ?></div>
+<section id="about" class="welcome"><div class="wrap" data-reveal><div><div class="rule"></div><p class="kicker"><?= esc($settings['copy_about_kicker']) ?></p><h2 data-split><?= esc($about['headline'] ?? 'Your people. Your occasion. Our place.') ?></h2><?php if(($settings['builder_show_about_photo'] ?? '')==='1' && !empty($about['image_path'])): ?><figure class="photo builder-about-photo"><img src="<?= esc(publicImage($about['image_path'])) ?>" width="800" height="560" loading="lazy" alt="<?= esc($settings['copy_about_photo_alt']) ?>"></figure><?php endif; ?></div><div><p class="lead"><?= esc($about['subheadline'] ?? '') ?></p><div class="about-copy"><?= $about['content_html'] ?? '' ?></div>
 <?php if ($highlights): ?><ul class="highlights"><?php foreach ($highlights as $h): ?><li><?= esc($h) ?></li><?php endforeach; ?></ul><?php endif; ?></div></div></section>
 <section id="gallery" class="gallery"><div class="wrap head-row" data-reveal><div class="head"><div class="rule"></div><p class="kicker"><?= esc($settings['copy_gallery_kicker']) ?> · <?= (int)$photoCount ?> <?= esc($settings['copy_photo_count_label']) ?></p><h2 data-split><?= esc($settings['copy_gallery_heading']) ?></h2><p><?= esc($settings['copy_gallery_description']) ?></p></div>
 <?php if (count($categories) > 1): ?><div class="filters" role="group" aria-label="<?= esc($settings['copy_gallery_filter_label']) ?>"><button type="button" class="on" data-filter="all" aria-pressed="true"><?= esc($settings['copy_gallery_all']) ?></button><?php foreach ($categories as $slug=>$label): ?><button type="button" data-filter="<?= esc($slug) ?>" aria-pressed="false"><?= esc($label) ?></button><?php endforeach; ?></div><?php endif; ?></div>
 <div class="rail" tabindex="0" role="region" aria-label="<?= esc($settings['copy_gallery_region_label']) ?>"><div class="track-h">
 <?php foreach ($gallery as $i=>$g): $cat = slugify(trim($g['category'] ?? '') ?: 'Venue'); ?>
-<?php if (($g['media_type'] ?? '') === 'youtube' && preg_match('/^[a-zA-Z0-9_-]{11}$/', $g['youtube_id'] ?? '')): ?><a class="video-link" href="https://www.youtube.com/watch?v=<?= esc($g['youtube_id']) ?>" target="_blank" rel="noopener" data-cat="<?= esc($cat) ?>"><i class="play"></i><span><?= esc($settings['copy_gallery_video_label']) ?></span><strong><?= esc($g['title']) ?></strong></a>
-<?php else: ?><a class="photo <?= $i%4===0 ? 'tall' : ($i%4===1 ? 'wide' : '') ?>" href="<?= esc(publicImage($g['image_path'] ?? '')) ?>" data-photo data-cat="<?= esc($cat) ?>" data-caption="<?= esc($g['title']) ?>"><img src="<?= esc(publicImage($g['image_path'] ?? '')) ?>" alt="<?= esc($g['title']) ?>" width="800" height="600" loading="lazy" decoding="async"><span class="caption"><small><?= esc($g['category'] ?? 'Venue') ?></small><?= esc($g['title']) ?></span></a><?php endif; endforeach; ?>
+<?php if (($g['media_type'] ?? '') === 'youtube' && preg_match('/^[a-zA-Z0-9_-]{11}$/', $g['youtube_id'] ?? '')): ?><a class="video-link" data-builder-panel="gallery" data-builder-item="<?= (int)$g['id'] ?>" href="https://www.youtube.com/watch?v=<?= esc($g['youtube_id']) ?>" target="_blank" rel="noopener" data-cat="<?= esc($cat) ?>"><i class="play"></i><span><?= esc($settings['copy_gallery_video_label']) ?></span><strong><?= esc($g['title']) ?></strong></a>
+<?php else: ?><a data-builder-panel="gallery" data-builder-item="<?= (int)$g['id'] ?>" class="photo <?= $i%4===0 ? 'tall' : ($i%4===1 ? 'wide' : '') ?>" href="<?= esc(publicImage($g['image_path'] ?? '')) ?>" data-photo data-cat="<?= esc($cat) ?>" data-caption="<?= esc($g['title']) ?>"><img src="<?= esc(publicImage($g['image_path'] ?? '')) ?>" alt="<?= esc($g['title']) ?>" width="800" height="600" loading="lazy" decoding="async"><span class="caption"><small><?= esc($g['category'] ?? 'Venue') ?></small><?= esc($g['title']) ?></span></a><?php endif; endforeach; ?>
 </div></div></section>
 <?php if($faqs): ?><section id="faq" class="faq-section"><div class="wrap faq" data-reveal><div class="head"><div class="rule"></div><p class="kicker"><?= esc($settings['copy_faq_kicker']) ?></p><h2 data-split><?= esc($settings['copy_faq_heading']) ?></h2></div><div class="faq-list"><?php foreach($faqs as $faq): ?><details><summary><?= esc($faq['question']) ?><i></i></summary><div class="faq-body"><p><?= esc($faq['answer']) ?></p></div></details><?php endforeach; ?></div></div></section><?php endif; ?>
 <section id="location" class="visit"><div class="wrap" data-reveal><div class="visit-copy"><div class="rule"></div><p class="kicker"><?= esc($settings['copy_visit_kicker']) ?></p><h2 data-split><?= esc($settings['copy_visit_heading']) ?></h2><p class="intro"><?= esc($settings['copy_visit_description']) ?></p>

@@ -1,0 +1,11 @@
+# Website Builder
+Open **Admin → Website Builder**. Select a public page and use an Edit marker or the Section dropdown. The inspector opens the settings for that exact section; clicking a gallery item or offering opens that item. Desktop and mobile viewports render the actual public PHP templates. External links, scripts, media playback and analytics are disabled in the preview; use **Open live page** to test those behaviours.
+
+Save publishes that panel and reloads the preview. This is a section editor for the existing templates, not a freeform layout canvas or a staging/revision system. It shares the old admin forms and authentication. Booking page prices are entered once in Booking Details. The comparison page reads them rather than storing separate prices. For links to files handled by the web server, forms use published links/HTTPS or page anchors, not arbitrary HTML embeds. Choose a lower display order to bring an item forward; hide instead of deleting media.
+
+The first hero frame uses the homepage image and optional YouTube background. Upload four optional additional photos and give each descriptive text. The public slider has manual controls and doesn't auto-advance. Slider photos, comparison content and media visibility are stored as normal site settings. Existing sites retain the current template until you save; no migration or reseed is needed. The uploads path must remain writable.
+
+Search readiness cards reflect saved content. SEO is the existing editorial audit. AEO checks direct answers, packages and contact. GEO checks venue identity, location, official profiles and descriptive photos. They're separate transparent checklists, not ranking or AI citation measurements. Use Search Console and enquiry data for outcomes.
+
+## Production smoke test
+Deploy PHP, styles and JavaScript together. Sign in with an existing admin. Open Builder → Homepage and click Edit on the hero, a venue card and a gallery item. Check the compact panel after switching page or preview mode. In staging, publish a harmless copy/price change and confirm the preview and scores update; restore it. Verify image replacement, a slider photo change and the mobile layout. Confirm that frame policy permits same-origin previews and that anonymous visitors are still redirected out of all admin routes.

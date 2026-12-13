@@ -1,6 +1,7 @@
 <?php
 if (!isset($settings, $csrfToken)) { http_response_code(404); exit; }
 foreach (bookingRoutes() as $key => $path):
+    if (!empty($embedded) && $part!=='' && $key!==$part) continue;
     $booking = bookingContent($key, $settings); ?>
 <section class="card">
     <div class="card-title"><h2><?= adminEscape($booking['title']) ?></h2><a href="../<?= adminEscape($path) ?>">View page ↗</a></div>
