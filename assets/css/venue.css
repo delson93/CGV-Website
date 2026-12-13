@@ -456,3 +456,5 @@ header:focus-within{transform:none!important}
 .hero .photo::after { background:linear-gradient(180deg,rgba(10,21,17,.6),rgba(10,21,17,.35) 40%,rgba(10,21,17,.7)); }
 header:not(.solid):not(.open) { background:var(--ink); }
 .contact-notice { font-size:.85rem; margin-top:1rem; }
+
+.builder-about-photo { margin:1.2rem 0 0; border-radius:.5rem; aspect-ratio:1.45; }

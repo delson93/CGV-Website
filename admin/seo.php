@@ -79,7 +79,7 @@ if(isset($_GET['download'])) {
 }
 $csrf=generateCsrfToken();
 ?>
-<?php adminStart('seo','SEO & discovery',$s); ?>
+<?php adminStart('seo','SEO & discovery',$s,($_GET['embedded'] ?? '')==='1'); ?>
 <p class="page-intro">Manage search previews, factual venue information and discovery reports in one place.</p>
 <?php if($notice): ?><p class="notice" role="status"><?= h($notice) ?></p><?php endif; ?><?php if($error): ?><p class="error" role="alert"><?= h($error) ?></p><?php endif; ?>
 <section class="card controls"><h2>Search settings</h2><form method="post"><input type="hidden" name="csrf_token" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="save">
@@ -104,4 +104,4 @@ $csrf=generateCsrfToken();
 <?php $old=[]; if($comparison) foreach($comparison['checks'] as $c) $old[$c['id']]=$c['pass']; foreach($selected['checks'] as $c): ?><tr><th><?= h($c['label']) ?><small><?= h(strtoupper($c['group'])) ?> · <?= (int)$c['weight'] ?> points</small></th><td><?= $c['pass']?'Pass':'Needs attention' ?></td><?php if($comparison): ?><td><?= isset($old[$c['id']])?($old[$c['id']]?'Pass':'Needs attention'):'Not assessed' ?></td><?php endif; ?><td><?= h($c['evidence']) ?><?php if(!$c['pass']): ?><p><?= h($c['recommendation']) ?></p><?php endif; ?></td></tr><?php endforeach; ?></tbody></table></div>
 <h3>Keyword coverage</h3><p>Exact phrase matching, case insensitive. This is an editorial aid, not a ranking signal measurement.</p><div class="table-wrap"><table><tr><th>Phrase</th><th>Title</th><th>Description</th><th>Visible content</th></tr><?php foreach($selected['keywords'] as $kw): ?><tr><td><?= h($kw['keyword']) ?></td><?php foreach(['in_title','in_description','in_content'] as $key): ?><td><?= $kw[$key]?'Present':'Not found' ?></td><?php endforeach; ?></tr><?php endforeach; ?></table></div>
 <h3>Gemini insights</h3><p>Status: <?= h($selected['gemini']['status']) ?></p><div class="insights"><?= h($selected['gemini']['text'] ?: 'Gemini was not requested for this report.') ?></div><p class="hint">Review suggestions against real venue details before applying them in the content manager.</p>
-<?php endif; ?></section><?php adminEnd(); ?>
+<?php endif; ?></section><?php adminEnd(($_GET['embedded'] ?? '')==='1'); ?>

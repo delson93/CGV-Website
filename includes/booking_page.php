@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/seo.php';
+require_once __DIR__ . '/builder.php';
 
 if (!isset($bookingKey, bookingRoutes()[$bookingKey])) {
     http_response_code(404);
@@ -45,7 +46,7 @@ $map = seoMapUrl($settings);
 $hasWhatsApp = strlen(preg_replace('/\D/', '', $settings['whatsapp_number'] ?? '')) >= 10;
 $hasCall = strlen(preg_replace('/\D/', '', $settings['phone_primary'] ?? '')) >= 10;
 $showImage = $image !== '' && $image !== 'assets/images/placeholder.svg';
-$socialImage = $showImage ? $image : 'assets/images/logo.png';
+$socialImage = $showImage ? $image : builderLogo($settings);
 if (!str_starts_with($socialImage, 'https://')) $socialImage = $home . $socialImage;
 $schema = [
     '@context' => 'https://schema.org',
@@ -80,7 +81,7 @@ function bookingEscape($value): string {
     <meta property="og:url" content="<?= bookingEscape($url) ?>">
     <meta property="og:image" content="<?= bookingEscape($socialImage) ?>">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="assets/images/logo.png">
+    <link rel="icon" href="<?= bookingEscape(builderLogo($settings)) ?>">
     <link rel="stylesheet" href="assets/css/booking.css">
     <script type="application/ld+json"><?= json_encode($schema, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) ?></script>
 <?php renderTheme($settings); ?>
@@ -89,15 +90,15 @@ function bookingEscape($value): string {
 <?php endif; ?>
 </head>
 <body>
-<header class="mast"><a href="./"><img src="assets/images/logo.png" width="44" height="44" alt=""><?= bookingEscape($site) ?></a></header>
+<header class="mast"><a href="./"><img src="<?= bookingEscape(builderLogo($settings)) ?>" width="44" height="44" alt=""><?= bookingEscape($site) ?></a></header>
 <main>
     <nav class="crumb" aria-label="Breadcrumb"><a href="./#spaces"><?= bookingEscape($settings['copy_nav_spaces']) ?></a> / <?= bookingEscape($page['title']) ?></nav>
     <section class="intro">
         <div><p class="label"><?= bookingEscape($settings['copy_booking_details_label']) ?></p>
         <h1><?= bookingEscape($heading) ?></h1><p><?= bookingEscape($page['intro']) ?></p>
         <?php if ($address !== ''): ?><p><?= bookingEscape($address) ?></p><?php endif; ?>
-        <?php if ($capacity !== ''): ?><p><strong>Capacity:</strong> <?= bookingEscape($capacity) ?></p><?php endif; ?>
-        <p><a href="#availability">Check date availability</a> · <a href="#packages">See packages</a></p></div>
+        <?php if ($capacity !== ''): ?><p><strong><?= bookingEscape($settings['copy_booking_capacity_label']) ?>:</strong> <?= bookingEscape($capacity) ?></p><?php endif; ?>
+        <p><a href="#availability"><?= bookingEscape($settings['copy_booking_jump']) ?></a> · <a href="#packages"><?= bookingEscape($settings['copy_booking_packages_link']) ?></a></p></div>
         <?php if ($showImage): ?><img src="<?= bookingEscape($image) ?>" alt="<?= bookingEscape($page['title']) ?>" width="680" height="410"><?php endif; ?>
     </section>
     <div class="packages" id="packages">
@@ -111,20 +112,20 @@ function bookingEscape($value): string {
     </div>
     <section class="notes"><h2><?= bookingEscape($settings['copy_booking_notes_label']) ?></h2><p><?= nl2br(bookingEscape($page['notes'])) ?></p></section>
     <section class="notes" id="availability">
-        <h2>Is my event date available?</h2>
-        <p>Send your event date, guest count and occasion so the team can confirm availability and the right package.</p>
+        <h2><?= bookingEscape($settings['copy_booking_availability_heading']) ?></h2>
+        <p><?= bookingEscape($settings['copy_booking_availability_intro']) ?></p>
         <div class="actions">
-            <?php if ($hasWhatsApp): ?><a class="cta" href="<?= bookingEscape(buildWhatsAppUrl($settings['whatsapp_number'], $message)) ?>">Check availability on WhatsApp</a><?php endif; ?>
-            <?php if ($hasCall): ?><a href="<?= bookingEscape(buildCallUrl($settings['phone_primary'])) ?>">Call the venue</a><?php endif; ?>
-            <?php if (filter_var($settings['email'] ?? '', FILTER_VALIDATE_EMAIL)): ?><a href="mailto:<?= bookingEscape($settings['email']) ?>">Email an enquiry</a><?php endif; ?>
+            <?php if ($hasWhatsApp): ?><a class="cta" href="<?= bookingEscape(buildWhatsAppUrl($settings['whatsapp_number'], $message)) ?>"><?= bookingEscape($settings['copy_booking_whatsapp']) ?></a><?php endif; ?>
+            <?php if ($hasCall): ?><a href="<?= bookingEscape(buildCallUrl($settings['phone_primary'])) ?>"><?= bookingEscape($settings['copy_booking_call']) ?></a><?php endif; ?>
+            <?php if (filter_var($settings['email'] ?? '', FILTER_VALIDATE_EMAIL)): ?><a href="mailto:<?= bookingEscape($settings['email']) ?>"><?= bookingEscape($settings['copy_booking_email']) ?></a><?php endif; ?>
         </div>
     </section>
     <section aria-label="Compare and explore">
-        <h2>Photos, location and reviews</h2>
+        <h2><?= bookingEscape($settings['copy_booking_explore_heading']) ?></h2>
         <ul>
-            <li><a href="./#gallery">View Charles Gala Venue photos</a></li>
-            <?php if ($map !== ''): ?><li><a href="<?= bookingEscape($map) ?>" data-contact="directions">See the venue on Google Maps</a> for directions and public reviews.</li><?php endif; ?>
-            <li><a href="compare-halls-mangalore.php">Compare the mini hall and open ground</a></li>
+            <li><a href="./#gallery"><?= bookingEscape($settings['copy_booking_gallery_link']) ?></a></li>
+            <?php if ($map !== ''): ?><li><a href="<?= bookingEscape($map) ?>" data-contact="directions"><?= bookingEscape($settings['copy_booking_map_link']) ?></a></li><?php endif; ?>
+            <li><a href="compare-halls-mangalore.php"><?= bookingEscape($settings['copy_booking_compare_link']) ?></a></li>
         </ul>
     </section>
 </main>

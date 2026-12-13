@@ -3,6 +3,7 @@
 $settings = ($settings ?? getSiteSettings()) + homepageDefaults();
 $offerings = $offerings ?? getOfferings(true);
 require_once __DIR__ . '/seo.php';
+require_once __DIR__ . '/builder.php';
 $canonical = seoCanonical($settings);
 $title = trim($settings['seo_meta_title'] ?? '');
 if (in_array($title, ['', 'Charles Gala Venue | Events & Pool in Mangalore',
@@ -15,7 +16,7 @@ if (in_array($description, ['', 'Book Charles Gala Venue in Kulur, Melkoppala, M
 }
 $imagePath = publicImage($settings['hero_image_path']);
 // A brand logo gives social previews a useful image while the background is a placeholder.
-if ($imagePath === 'assets/images/placeholder.svg') $imagePath = 'assets/images/logo.png';
+if ($imagePath === 'assets/images/placeholder.svg') $imagePath = builderLogo($settings);
 $imageUrl = str_starts_with($imagePath, 'https://') ? $imagePath : $canonical . $imagePath;
 $socialTitle = trim($settings['seo_social_title'] ?? '') ?: $title;
 $socialDescription = trim($settings['seo_social_description'] ?? '') ?: $description;
@@ -70,7 +71,7 @@ if ($faqEntries) $jsonLd['@graph'][] = ['@type'=>'FAQPage','@id'=>$canonical.'#f
 <meta name="twitter:title" content="<?= htmlspecialchars($socialTitle) ?>">
 <meta name="twitter:description" content="<?= htmlspecialchars($socialDescription) ?>">
 <meta name="twitter:image" content="<?= htmlspecialchars($socialImage) ?>">
-<link rel="icon" type="image/png" href="assets/images/logo.png">
+<link rel="icon" href="<?= htmlspecialchars(builderLogo($settings)) ?>">
 <script type="application/ld+json"><?= json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 
 

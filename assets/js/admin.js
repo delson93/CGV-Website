@@ -16,7 +16,9 @@
     form.addEventListener('input', () => { dirty=true; const state=form.querySelector('[data-save-state]'); if(state) state.textContent='You have unsaved changes.'; });
     form.addEventListener('submit', () => { dirty=false; });
   });
-  window.addEventListener('beforeunload', e => { if(dirty) { e.preventDefault(); e.returnValue=''; } });
+  if (!document.body.classList.contains('admin-embedded')) {
+    window.addEventListener('beforeunload', e => { if(dirty) { e.preventDefault(); e.returnValue=''; } });
+  }
   const title=document.querySelector('[name=seo_meta_title]'), description=document.querySelector('[name=seo_meta_description]'), canonical=document.querySelector('[name=seo_canonical_url]');
   const preview=()=>{ for(const [el,id] of [[title,'preview-title'],[description,'preview-description'],[canonical,'preview-url']]){const target=document.getElementById(id); if(el&&target) target.textContent=el.value;} };
   [title,description,canonical].forEach(el=>el?.addEventListener('input',preview)); preview();
