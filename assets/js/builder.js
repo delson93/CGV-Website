@@ -106,6 +106,7 @@
       [data-cgv-selected]{outline:3px dashed #2888ff!important;outline-offset:-3px;scroll-margin-top:100px}
       [data-cgv-marker]{position:relative!important}
       button.cgv-editor-marker{position:absolute!important;top:.55rem;right:.55rem;z-index:15;background:#1743a2;color:white;border:1px solid white;border-radius:6px;padding:.42rem .7rem;line-height:1.2;font:600 13px system-ui;cursor:pointer}
+      #home > button.cgv-editor-marker{top:6.5rem}
       #gallery button.cgv-editor-marker{right:1.5rem}
       .dock{opacity:1!important;visibility:visible!important;transform:none!important}
     `;
