@@ -8,6 +8,28 @@ function bookingRoutes(): array {
     ];
 }
 
+/** Search copy also serves as descriptive link text on the homepage. */
+function bookingSearchCopy(string $key): array {
+    return match ($key) {
+        'open-ground-hall' => [
+            'heading' => 'Open Ground Wedding Venue in Mangalore',
+            'description' => 'Explore the open ground for weddings and receptions at Charles Gala Venue in Kulur, Mangalore. See package pricing, facilities, photos and how to enquire.',
+            'link' => 'Open Ground Hall: prices and facilities',
+        ],
+        'mini-hall' => [
+            'heading' => 'Mini Hall in Mangalore',
+            'description' => 'Comparing budget halls in Mangalore? See hall-only and complete event packages at Charles Gala Venue in Kulur, plus photos, location and booking details.',
+            'link' => 'Mini Hall: compare packages and prices',
+        ],
+        'luxury-rooms' => [
+            'heading' => 'Rooms with Pool Access in Kulur, Mangalore',
+            'description' => 'Compare rooms with pool access at Charles Gala Venue in Kulur, Mangalore. See room prices, facilities and how to check availability.',
+            'link' => 'Rooms: prices and facilities',
+        ],
+        default => throw new InvalidArgumentException('Unknown booking page'),
+    };
+}
+
 function bookingDefaults(): array {
     return [
         'open-ground-hall' => [
